@@ -6,7 +6,7 @@ import emailjs from "@emailjs/browser";
 const EMAILJS_SERVICE_ID = "service_1vj0ilr";
 const EMAILJS_TEMPLATE_ID = "template_gqo6d8a";
 const EMAILJS_PUBLIC_KEY = "uxEWjEblFPa2pUynB";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Mail, Send, CheckCircle, MapPin, Clock } from "lucide-react";
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
 
@@ -16,24 +16,21 @@ const socials = [
     label: "GitHub",
     href: "https://github.com/danyirfansyah",
     handle: "@danyirfansyah",
-    color: "hover:border-slate-400/40 hover:bg-slate-400/5",
-    iconColor: "text-slate-400",
+    iconColor: "text-snow",
   },
   {
     icon: IconBrandLinkedin,
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/dany-irfansyah/",
     handle: "Dany Irfansyah",
-    color: "hover:border-blue-400/40 hover:bg-blue-400/5",
-    iconColor: "text-blue-400",
+    iconColor: "text-[#7c6cff]",
   },
   {
     icon: Mail,
     label: "Email",
     href: "mailto:danyirfansyah23@gmail.com",
     handle: "danyirfansyah23@gmail.com",
-    color: "hover:border-violet-400/40 hover:bg-violet-400/5",
-    iconColor: "text-violet-400",
+    iconColor: "text-[#ff5ca8]",
   },
 ];
 
@@ -62,10 +59,10 @@ function InputField({
   const [focused, setFocused] = useState(false);
   return (
     <div>
-      <label className="block text-slate-400 text-xs font-medium uppercase tracking-wider mb-2">
+      <label className="block text-mist text-xs font-medium mb-2">
         {label}
       </label>
-      <div className={`relative rounded-xl border transition-all duration-200 ${focused ? "border-violet-500/50 bg-violet-500/5" : "border-white/10 bg-white/[0.03]"}`}>
+      <div className={`relative rounded-2xl border transition-all duration-200 ${focused ? "border-[#c86bff]/60 bg-white/[0.06]" : "border-white/10 bg-white/[0.03]"}`}>
         <input
           type={type}
           name={name}
@@ -75,12 +72,12 @@ function InputField({
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className="w-full px-4 py-3 bg-transparent text-white placeholder-slate-600 focus:outline-none text-sm"
+          className="w-full px-4 py-3 bg-transparent text-white placeholder-white/25 focus:outline-none text-sm"
         />
         {focused && (
           <motion.div
             layoutId="input-focus"
-            className="absolute inset-0 rounded-xl border border-violet-500/30 pointer-events-none"
+            className="absolute inset-0 rounded-xl border border-[#c86bff]/30 pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -120,21 +117,32 @@ export default function Contact() {
     }
   };
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end end"] });
+  const orbA = useTransform(scrollYProgress, [0, 1], [-200, 120]);
+  const orbB = useTransform(scrollYProgress, [0, 1], [200, -80]);
+
   return (
-    <section id="contact" className="py-28 bg-gray-900/40">
-      <div className="max-w-6xl mx-auto px-6" ref={ref}>
+    <section id="contact" ref={sectionRef} className="relative bg-ink pt-32 pb-28 overflow-hidden">
+      <motion.div style={{ y: orbA }} className="absolute -left-40 top-20 w-[36rem] h-[36rem] rounded-full bg-iris/20 blur-[140px] pointer-events-none" />
+      <motion.div style={{ y: orbB }} className="absolute -right-40 bottom-0 w-[36rem] h-[36rem] rounded-full bg-rose/15 blur-[140px] pointer-events-none" />
+
+      <div className="relative max-w-6xl mx-auto px-6" ref={ref}>
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
+          initial={{ opacity: 0, scale: 0.86, y: 40 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true, margin: "-120px" }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center mb-20 md:mb-28"
         >
-          <span className="text-violet-400 text-xs font-semibold uppercase tracking-widest">Contact</span>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mt-3">
-            Let&apos;s Work Together
+          <p className="text-[13px] uppercase tracking-[0.25em] text-mist mb-6">Contact</p>
+          <h2 className="text-6xl md:text-[8.5rem] font-semibold tracking-[-0.05em] leading-[0.9] text-snow">
+            Let&apos;s build
+            <br />
+            <span className="text-gradient">something great.</span>
           </h2>
-          <p className="text-slate-400 mt-4 max-w-lg mx-auto text-sm md:text-base">
+          <p className="text-mist mt-8 max-w-lg mx-auto text-base md:text-xl leading-snug">
             Have a project in mind? I&apos;d love to hear about it. Send me a message and let&apos;s talk.
           </p>
         </motion.div>
@@ -142,27 +150,27 @@ export default function Contact() {
         <div className="grid md:grid-cols-5 gap-10">
           {/* Left: info + socials */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-2"
           >
-            <h3 className="text-white font-semibold text-lg mb-3">Get in Touch</h3>
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+            <h3 className="text-snow font-semibold text-2xl tracking-tight mb-3">Get in touch</h3>
+            <p className="text-mist text-[15px] leading-relaxed mb-8">
               I&apos;m currently open to new opportunities and freelance collaborations.
-              Whether you have a question or just want to say hi, my inbox is always open!
+              Whether you have a question or just want to say hi, my inbox is always open.
             </p>
 
             {/* Info items */}
-            <div className="flex flex-col gap-3 mb-8">
+            <div className="flex flex-col gap-4 mb-8">
               {infoItems.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center shrink-0">
-                    <Icon size={15} className="text-violet-400" />
+                  <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0">
+                    <Icon size={15} className="text-snow/80" />
                   </div>
                   <div>
-                    <p className="text-slate-500 text-xs">{label}</p>
-                    <p className="text-slate-300 text-sm">{value}</p>
+                    <p className="text-mist text-xs">{label}</p>
+                    <p className="text-snow text-sm">{value}</p>
                   </div>
                 </div>
               ))}
@@ -170,38 +178,34 @@ export default function Contact() {
 
             {/* Social links */}
             <div className="flex flex-col gap-2">
-              {socials.map(({ icon: Icon, label, href, handle, color, iconColor }, i) => (
-                <motion.a
+              {socials.map(({ icon: Icon, label, href, handle, iconColor }) => (
+                <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex items-center gap-3 p-3 rounded-xl border border-white/10 bg-white/[0.02] ${color} transition-all group`}
-                  initial={{ opacity: 0, x: -15 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: 0.3 + i * 0.08 }}
-                  whileHover={{ x: 4 }}
+                  className="flex items-center gap-3 p-3 rounded-2xl bg-ink-3/80 border border-white/[0.06] hover:border-white/20 hover:translate-x-1 transition-all group"
                 >
-                  <div className={`w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center ${iconColor} shrink-0`}>
+                  <div className={`w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center ${iconColor} shrink-0`}>
                     <Icon size={16} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-slate-500 text-xs">{label}</p>
-                    <p className="text-slate-300 text-sm truncate group-hover:text-white transition-colors">{handle}</p>
+                    <p className="text-mist text-xs">{label}</p>
+                    <p className="text-snow/80 text-sm truncate group-hover:text-snow transition-colors">{handle}</p>
                   </div>
-                </motion.a>
+                </a>
               ))}
             </div>
           </motion.div>
 
           {/* Right: form */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.25 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-3"
           >
-            <div className="p-6 md:p-8 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div className="p-6 md:p-10 rounded-[2rem] glass border border-white/[0.08]">
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <InputField
@@ -230,12 +234,12 @@ export default function Contact() {
                   onChange={(v) => setForm({ ...form, subject: v })}
                 />
                 <div>
-                  <label className="block text-slate-400 text-xs font-medium uppercase tracking-wider mb-2">
+                  <label className="block text-mist text-xs font-medium mb-2">
                     Message
                   </label>
                   <div
-                    className={`relative rounded-xl border transition-all duration-200 ${
-                      focused ? "border-violet-500/50 bg-violet-500/5" : "border-white/10 bg-white/[0.03]"
+                    className={`relative rounded-2xl border transition-all duration-200 ${
+                      focused ? "border-[#c86bff]/60 bg-white/[0.06]" : "border-white/10 bg-white/[0.03]"
                     }`}
                   >
                     <textarea
@@ -247,7 +251,7 @@ export default function Contact() {
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       onFocus={() => setFocused(true)}
                       onBlur={() => setFocused(false)}
-                      className="w-full px-4 py-3 bg-transparent text-white placeholder-slate-600 focus:outline-none resize-none text-sm"
+                      className="w-full px-4 py-3 bg-transparent text-white placeholder-white/25 focus:outline-none resize-none text-sm"
                     />
                   </div>
                 </div>
@@ -255,14 +259,14 @@ export default function Contact() {
                 <motion.button
                   type="submit"
                   disabled={sent || sending}
-                  className={`w-full py-3.5 rounded-xl font-medium flex items-center justify-center gap-2 text-sm transition-all ${
+                  className={`w-full py-4 rounded-full font-medium flex items-center justify-center gap-2 text-sm transition-all ${
                     sent
                       ? "bg-green-500/15 border border-green-500/30 text-green-400 cursor-default"
                       : error
                       ? "bg-red-500/15 border border-red-500/30 text-red-400 cursor-default"
                       : sending
-                      ? "bg-white/5 border border-white/10 text-slate-400 cursor-wait"
-                      : "bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30 hover:opacity-95"
+                      ? "bg-white/5 border border-white/10 text-mist cursor-wait"
+                      : "bg-aurora text-white shadow-lg shadow-[#c86bff]/20 hover:shadow-[#c86bff]/40 hover:brightness-110"
                   }`}
                   whileHover={!sent && !sending ? { scale: 1.01 } : {}}
                   whileTap={!sent && !sending ? { scale: 0.99 } : {}}

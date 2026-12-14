@@ -1,16 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Mail } from "lucide-react";
+import { useRef } from "react";
+import { motion, useScroll, useTransform, useMotionTemplate } from "framer-motion";
+import { Mail } from "lucide-react";
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
-
-const roles = [
-  "Full Stack Developer",
-  "UI/UX Enthusiast",
-  "Problem Solver",
-  "Open Source Contributor",
-];
 
 const socials = [
   { icon: IconBrandGithub, href: "https://github.com/danyirfansyah", label: "GitHub" },
@@ -18,173 +11,155 @@ const socials = [
   { icon: Mail, href: "mailto:danyirfansyah23@gmail.com", label: "Email" },
 ];
 
+const ease = [0.16, 1, 0.3, 1] as const;
+
 export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
 
-  useEffect(() => {
-    const current = roles[roleIndex];
-    let timeout: ReturnType<typeof setTimeout>;
+  // Pinned hero: content zooms out, blurs and fades while the page scrolls underneath
+  const scale = useTransform(scrollYProgress, [0, 0.6], [1, 0.82]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const blurPx = useTransform(scrollYProgress, [0, 0.5], [0, 14]);
+  const filter = useMotionTemplate`blur(${blurPx}px)`;
+  const y = useTransform(scrollYProgress, [0, 0.6], [0, -80]);
 
-    if (!isDeleting && displayed.length < current.length) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, displayed.length + 1));
-      }, 90);
-    } else if (!isDeleting && displayed.length === current.length) {
-      timeout = setTimeout(() => setIsDeleting(true), 2200);
-    } else if (isDeleting && displayed.length > 0) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, displayed.length - 1));
-      }, 45);
-    } else if (isDeleting && displayed.length === 0) {
-      setIsDeleting(false);
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayed, isDeleting, roleIndex]);
+  // Parallax layers move at different speeds
+  const orb1Y = useTransform(scrollYProgress, [0, 1], [0, 380]);
+  const orb2Y = useTransform(scrollYProgress, [0, 1], [0, -260]);
+  const orb3Y = useTransform(scrollYProgress, [0, 1], [0, 160]);
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gray-950">
-      {/* Background gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute top-1/4 -left-32 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl"
-          animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.3, 0.2] }}
-          transition={{ duration: 6, repeat: Infinity }}
-        />
-        <motion.div
-          className="absolute bottom-1/4 -right-32 w-96 h-96 bg-cyan-600/20 rounded-full blur-3xl"
-          animate={{ scale: [1, 1.15, 1], opacity: [0.2, 0.3, 0.2] }}
-          transition={{ duration: 7, repeat: Infinity, delay: 1 }}
-        />
-        <motion.div
-          className="absolute top-2/3 left-1/3 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"
-          animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 8, repeat: Infinity, delay: 2 }}
-        />
-      </div>
+    <section ref={ref} className="relative h-[190vh] bg-ink">
+      <div className="sticky top-0 h-screen overflow-hidden flex items-center justify-center">
+        {/* Parallax aurora */}
+        <div className="absolute inset-0 pointer-events-none">
+          <motion.div
+            style={{ y: orb1Y }}
+            className="absolute -top-40 -left-40 w-[42rem] h-[42rem] rounded-full bg-iris/30 blur-[140px]"
+          />
+          <motion.div
+            style={{ y: orb2Y }}
+            className="absolute top-1/3 -right-48 w-[38rem] h-[38rem] rounded-full bg-rose/25 blur-[140px]"
+          />
+          <motion.div
+            style={{ y: orb3Y }}
+            className="absolute -bottom-56 left-1/4 w-[34rem] h-[34rem] rounded-full bg-peach/15 blur-[140px]"
+          />
+          <motion.div
+            style={{
+              y: gridY,
+              backgroundImage:
+                "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)",
+              backgroundSize: "72px 72px",
+              maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+              WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+            }}
+            className="absolute -inset-y-40 inset-x-0"
+          />
+        </div>
 
-      {/* Dot grid pattern */}
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          backgroundImage: `radial-gradient(circle, rgba(148,163,184,0.12) 1px, transparent 1px)`,
-          backgroundSize: "32px 32px",
-        }}
-      />
-
-      {/* Content */}
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-6"
-        >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300 text-sm font-medium">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+        <motion.div style={{ scale, opacity, filter, y }} className="relative z-10 px-6 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease }}
+            className="mb-8 inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-white/10 text-[13px] text-snow/80"
+          >
+            <span className="relative flex w-2 h-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
+              <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" />
+            </span>
             Available for new opportunities
-          </span>
-        </motion.div>
+          </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
-        >
-          Hi, I&apos;m{" "}
-          <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-            Dany Irfansyah
-          </span>
-        </motion.h1>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex items-center justify-center gap-1 text-xl md:text-2xl text-slate-300 mb-6 h-9"
-        >
-          <span className="font-light">I&apos;m a </span>
-          <span className="font-semibold text-white">{displayed}</span>
-          <span className="w-0.5 h-6 bg-violet-400 animate-pulse ml-0.5 rounded-full" />
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-slate-400 text-base md:text-lg max-w-xl mx-auto mb-10 leading-relaxed"
-        >
-          I craft beautiful, performant web experiences with modern technologies.
-          Passionate about clean code and exceptional user experiences.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-wrap items-center justify-center gap-4 mb-12"
-        >
-          <motion.a
-            href="#projects"
-            className="px-8 py-3 rounded-full bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-medium shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all text-sm"
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            View My Work
-          </motion.a>
-          <motion.a
-            href="#contact"
-            className="px-8 py-3 rounded-full border border-white/20 text-white font-medium hover:bg-white/5 hover:border-white/30 transition-all text-sm"
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Contact Me
-          </motion.a>
-        </motion.div>
-
-        {/* Social Links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.55 }}
-          className="flex items-center justify-center gap-3"
-        >
-          {socials.map(({ icon: Icon, href, label }, i) => (
-            <motion.a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-slate-400 hover:text-white hover:border-violet-400/50 hover:bg-violet-500/10 transition-all"
-              initial={{ opacity: 0, y: 10 }}
+          <h1 className="font-semibold tracking-[-0.045em] leading-[0.92] text-[17vw] sm:text-[13vw] lg:text-[10.5rem]">
+            <motion.span
+              className="block text-snow"
+              initial={{ opacity: 0, y: 60 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 + i * 0.08 }}
-              whileHover={{ scale: 1.15, y: -2 }}
-              whileTap={{ scale: 0.9 }}
+              transition={{ duration: 1.2, ease, delay: 0.1 }}
             >
-              <Icon size={17} />
-            </motion.a>
-          ))}
+              Dany
+            </motion.span>
+            <motion.span
+              className="block text-gradient pb-2"
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.2, ease, delay: 0.22 }}
+            >
+              Irfansyah.
+            </motion.span>
+          </h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease, delay: 0.45 }}
+            className="mt-8 max-w-xl mx-auto text-lg md:text-2xl text-mist leading-snug tracking-tight"
+          >
+            Full Stack Developer crafting{" "}
+            <span className="text-snow">fast, beautiful</span>{" "}web experiences with Next.js, React &amp;
+            TypeScript.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease, delay: 0.6 }}
+            className="mt-10 flex flex-wrap items-center justify-center gap-3"
+          >
+            <a
+              href="#projects"
+              className="px-7 py-3 rounded-full bg-snow text-black text-[15px] font-medium hover:bg-white hover:scale-[1.03] active:scale-[0.98] transition-transform"
+            >
+              View my work
+            </a>
+            <a
+              href="#contact"
+              className="px-7 py-3 rounded-full text-[15px] font-medium text-snow border border-white/20 hover:border-white/40 hover:bg-white/5 transition-colors"
+            >
+              Get in touch
+            </a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 0.8 }}
+            className="mt-10 flex items-center justify-center gap-2"
+          >
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-mist hover:text-snow hover:bg-white/10 transition-colors"
+              >
+                <Icon size={18} />
+              </a>
+            ))}
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          style={{ opacity: hintOpacity }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-mist"
+        >
+          <span className="text-[11px] uppercase tracking-[0.3em]">Scroll</span>
+          <span className="relative w-px h-10 bg-white/15 overflow-hidden">
+            <motion.span
+              className="absolute inset-x-0 top-0 h-4 bg-aurora"
+              animate={{ y: [-16, 40] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </span>
         </motion.div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.a
-        href="#about"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-500 hover:text-slate-300 transition-colors flex flex-col items-center gap-2"
-        animate={{ y: [0, 6, 0] }}
-        transition={{ duration: 2.5, repeat: Infinity }}
-        aria-label="Scroll to about"
-      >
-        <span className="text-xs uppercase tracking-widest">Scroll</span>
-        <ArrowDown size={16} />
-      </motion.a>
     </section>
   );
 }

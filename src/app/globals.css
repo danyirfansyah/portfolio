@@ -1,25 +1,79 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #000000;
+  --color-ink-2: #0a0a0c;
+  --color-ink-3: #141417;
+  --color-snow: #f5f5f7;
+  --color-mist: #86868b;
+  --color-iris: #7c6cff;
+  --color-orchid: #c86bff;
+  --color-rose: #ff5ca8;
+  --color-peach: #ffb36b;
+}
+
+:root {
+  --gradient-aurora: linear-gradient(
+    100deg,
+    #7c6cff 0%,
+    #c86bff 32%,
+    #ff5ca8 64%,
+    #ffb36b 100%
+  );
+}
+
 html {
   scroll-behavior: smooth;
+  background: #000;
 }
 
 body {
-  background: #030712;
-  color: #f8fafc;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: #000;
+  color: #f5f5f7;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  /* clip (not hidden) so position: sticky keeps working */
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(200, 107, 255, 0.35);
+  color: #fff;
+}
+
+@layer utilities {
+  .text-gradient {
+    background-image: var(--gradient-aurora);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-aurora {
+    background-image: var(--gradient-aurora);
+  }
+  .glass {
+    background: rgba(22, 22, 26, 0.55);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #030712;
+  background: #000;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #7c3aed, #06b6d4);
+  background: linear-gradient(to bottom, #7c6cff, #ff5ca8, #ffb36b);
   border-radius: 10px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #6d28d9, #0891b2);
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
