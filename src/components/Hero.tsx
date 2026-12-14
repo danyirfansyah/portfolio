@@ -33,7 +33,7 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="relative h-[190vh] bg-ink">
-      <div className="sticky top-0 h-screen overflow-hidden flex items-center justify-center">
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col items-center pt-12">
         {/* Parallax aurora */}
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
@@ -61,12 +61,12 @@ export default function Hero() {
           />
         </div>
 
-        <motion.div style={{ scale, opacity, filter, y }} className="relative z-10 px-6 text-center">
+        <motion.div style={{ scale, opacity, filter, y }} className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease }}
-            className="mb-8 inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-white/10 text-[13px] text-snow/80"
+            className="mb-[3.5vh] inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-white/10 text-[13px] text-snow/80"
           >
             <span className="relative flex w-2 h-2">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
@@ -75,7 +75,7 @@ export default function Hero() {
             Available for new opportunities
           </motion.div>
 
-          <h1 className="font-semibold tracking-[-0.045em] leading-[0.92] text-[17vw] sm:text-[13vw] lg:text-[10.5rem]">
+          <h1 className="font-semibold tracking-[-0.045em] leading-[0.92] text-[min(17vw,13vh)] sm:text-[min(13vw,14vh)] lg:text-[min(10.5rem,15vh)]">
             <motion.span
               className="block text-snow"
               initial={{ opacity: 0, y: 60 }}
@@ -98,7 +98,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease, delay: 0.45 }}
-            className="mt-8 max-w-xl mx-auto text-lg md:text-2xl text-mist leading-snug tracking-tight"
+            className="mt-[3.5vh] max-w-xl mx-auto text-lg md:text-2xl text-mist leading-snug tracking-tight"
           >
             Full Stack Developer crafting{" "}
             <span className="text-snow">fast, beautiful</span>{" "}web experiences with Next.js, React &amp;
@@ -109,7 +109,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease, delay: 0.6 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-3"
+            className="mt-[4vh] flex flex-wrap items-center justify-center gap-3"
           >
             <a
               href="#projects"
@@ -129,7 +129,7 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.8 }}
-            className="mt-10 flex items-center justify-center gap-2"
+            className="mt-[3vh] flex items-center justify-center gap-2"
           >
             {socials.map(({ icon: Icon, href, label }) => (
               <a
@@ -148,7 +148,7 @@ export default function Hero() {
 
         <motion.div
           style={{ opacity: hintOpacity }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-mist"
+          className="relative z-10 shrink-0 pt-4 pb-[3vh] flex flex-col items-center gap-3 text-mist"
         >
           <span className="text-[11px] uppercase tracking-[0.3em]">Scroll</span>
           <span className="relative w-px h-10 bg-white/15 overflow-hidden">
